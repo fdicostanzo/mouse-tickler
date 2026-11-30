@@ -197,3 +197,37 @@ must never crash the user's desktop. Ship it as a GNOME Shell extension.
   without the user's approval.
 - The handoff said to ask "pcrec-main" for a shell-test window. CLAUDE.md
   says to ask `pcrecdev1`, so follow CLAUDE.md.
+
+## Session 3 (2026-11-30): EGO-L-002 fixed in code
+
+### What was done
+
+1. EGO review showed Shexli EGO-L-002 (a warning) on `extension.js:131`, the
+   `Clutter.Timeline` created in `_activate()`. Instead of a reviewer note,
+   the Timeline moved into `CursorOverlay` (`src/sprite.js`): it is created
+   once with the overlay, started and stopped per activation
+   (`startFrames()`/`stopFrames()`), and stopped, disconnected and dropped in
+   `CursorOverlay.destroy()`, which `disable()` calls. Branch
+   `fix/ego-l-002-timeline`.
+2. `make test-unit` 28/28. `make test-shell` run with the user's go-ahead
+   (pcrecdev1 wasn't running): every functional and R1 check passes. The
+   "RSS flat over 200 cycles (< 1 MB)" check is flaky on this box. Branch:
+   1112, 1296, 880 kB; `main` baseline: 1920, 1388 kB. So the change adds no
+   leak.
+3. Shexli wasn't re-run (not installed here).
+
+### Notes
+
+- `run-spike.sh` defaults `SCRATCH` to `/tmp/claude-mt`, which is owned by
+  frank, so `mktemp` fails there. The scratch path also has to be short:
+  the Wayland socket path must fit in 108 bytes. Use
+  `SCRATCH=<short dir you own> make test-shell`.
+- `make test-shell` greps `build/test-shell.log` even when the run failed to
+  start, so a stale log can show a stale `RESULT OK`. Check the log's mtime.
+- `scripts/watchdog -m` takes bytes unless you add a suffix (`2G`).
+
+### Next steps
+
+1. Merge `fix/ego-l-002-timeline` to `main` (ask first), push, `make pack`.
+2. frank re-runs Shexli on the zip and uploads it. The reviewer note isn't
+   needed if EGO-L-002 is gone.
