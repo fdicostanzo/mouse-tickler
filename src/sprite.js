@@ -44,7 +44,11 @@ const CursorContent = GObject.registerClass({
 });
 
 export class CursorOverlay {
-    constructor(tracker) {
+    /**
+     * @param {Meta.CursorTracker} tracker
+     * @param {Function} onFrame called once per displayed frame while running
+     */
+    constructor(tracker, onFrame) {
         this._tracker = tracker;
         this._content = new CursorContent();
         this._hotX = 0;
@@ -56,6 +60,20 @@ export class CursorOverlay {
             reactive: false,
             visible: false,
         });
+        // One frame clock for the overlay's whole life, started and stopped
+        // per activation and released in destroy().
+        this._timeline = new Clutter.Timeline({
+            actor: this.actor, duration: 1000, repeat_count: -1,
+        });
+        this._timeline.connectObject('new-frame', onFrame, this);
+    }
+
+    startFrames() {
+        this._timeline.start();
+    }
+
+    stopFrames() {
+        this._timeline.stop();
     }
 
     /**
@@ -91,6 +109,9 @@ export class CursorOverlay {
     }
 
     destroy() {
+        this._timeline.stop();
+        this._timeline.disconnectObject(this);
+        this._timeline = null;
         this.actor.destroy();
         this.actor = null;
         this._content = null;

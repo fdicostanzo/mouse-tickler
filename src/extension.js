@@ -24,7 +24,6 @@ export default class MouseTicklerExtension extends Extension {
         this._seat = global.stage.get_context().get_backend().get_default_seat();
         this._detector = new ShakeDetector();
         this._overlay = null;
-        this._timeline = null;
         this._capId = 0;
         this._cursorChangedId = 0;
         this._inhibited = false;
@@ -102,7 +101,7 @@ export default class MouseTicklerExtension extends Extension {
 
     _activate() {
         if (!this._overlay) {
-            this._overlay = new CursorOverlay(this._tracker);
+            this._overlay = new CursorOverlay(this._tracker, () => this._onFrame());
             Main.layoutManager.uiGroup.add_child(this._overlay.actor);
         }
         if (!this._overlay.refresh())
@@ -128,9 +127,7 @@ export default class MouseTicklerExtension extends Extension {
         this._cursorChangedId = this._tracker.connect('cursor-changed',
             () => this._overlay.refresh());
 
-        this._timeline = new Clutter.Timeline({actor, duration: 1000, repeat_count: -1});
-        this._timeline.connectObject('new-frame', () => this._onFrame(), this);
-        this._timeline.start();
+        this._overlay.startFrames();
 
         this._capId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, MAX_ACTIVE_MS, () => {
             this._capId = 0;
@@ -167,11 +164,7 @@ export default class MouseTicklerExtension extends Extension {
                 GLib.source_remove(this._capId);
                 this._capId = 0;
             }
-            if (this._timeline) {
-                this._timeline.stop();
-                this._timeline.disconnectObject(this);
-                this._timeline = null;
-            }
+            this._overlay?.stopFrames();
             if (this._cursorChangedId) {
                 this._tracker.disconnect(this._cursorChangedId);
                 this._cursorChangedId = 0;
