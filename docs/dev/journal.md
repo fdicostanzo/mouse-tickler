@@ -231,3 +231,22 @@ must never crash the user's desktop. Ship it as a GNOME Shell extension.
 1. Merge `fix/ego-l-002-timeline` to `main` (ask first), push, `make pack`.
 2. frank re-runs Shexli on the zip and uploads it. The reviewer note isn't
    needed if EGO-L-002 is gone.
+
+### Later the same session
+
+- Test harness fixed (`04f5d7f`): `run-spike.sh` defaults SCRATCH to
+  `/tmp/mt-UID`, checks that it owns the dir and that the socket path is
+  short enough, and empties its log first; `make test-shell` deletes the old
+  log. Both setup-failure paths were checked. No full shell run since.
+- Shexli installed in `.venv` (gitignored) from hash-pinned wheels in
+  `tools/shexli-requirements.txt`, using the system pip (python3-pip 25.1.1;
+  python3-venv/ensurepip are absent, hence `venv --without-pip`).
+  `make shexli` builds it if needed and lints the zip.
+- `make shexli` on the zip from `595b238`: **clean, 0 findings**.
+
+### Next steps (replaces the list above)
+
+1. frank uploads `build/mouse-tickler@dicostanzo.com.shell-extension.zip`
+   to EGO. No reviewer note is needed.
+2. Then: docs cleanup for publication, ESLint, listing screenshot, and
+   monitoring EGO and GitHub feedback.
