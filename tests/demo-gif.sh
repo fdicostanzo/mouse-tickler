@@ -18,7 +18,7 @@ list=$dir/list.txt
 awk -v d="$dir" '
     NR > 1 { printf "duration %.4f\n", ($2 - prev) / 1000 }
     { printf "file '\''%s/frame-%04d.png'\''\n", d, $1; prev = $2; last = $1 }
-    END { print "duration 0.8"; printf "file '\''%s/frame-%04d.png'\''\n", d, last }
+    END { print "duration 0.04"; printf "file '\''%s/frame-%04d.png'\''\n", d, last }
 ' "$dir/frames.txt" > "$list"
 
 mkdir -p "$(dirname "$gif")" "$(dirname "$png")"
