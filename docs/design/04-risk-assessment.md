@@ -10,26 +10,25 @@ The requirement: *experimenting must not crash the desktop.*
 - An extension runs **inside** that process. A JS exception is caught and
   logged. A native crash, or a JS infinite loop, takes the whole session down.
   A frozen loop stops all rendering.
-- The graphical desktop on this box belongs to user **`frank`** (uid 1000,
-  session on seat0/tty2). Development runs as user **`pcrec`** (uid 1001),
-  with no graphical session. **Nothing this project does as `pcrec` can load
-  code into frank's shell.** Extensions are installed per user under
-  `~/.local/share/gnome-shell/extensions`, and frank's shell reads only
-  frank's home directory. That separation is the main safety barrier, and we
-  keep it in place on purpose.
+- Development runs as a **separate user account** with no graphical
+  session, not as the user whose desktop is live. **Nothing done as the
+  development user can load code into the desktop user's shell.** Extensions
+  are installed per user under `~/.local/share/gnome-shell/extensions`, and a
+  shell reads only its own user's home directory. That separation is the main
+  safety barrier, and we keep it in place on purpose.
 
 ## 1. Development isolation (how we experiment safely)
 
-| Stage | Where it runs | Risk to frank's desktop |
+| Stage | Where it runs | Risk to the live desktop |
 |---|---|---|
-| Unit tests of `detector.js` | plain `gjs -m` as pcrec | none |
-| Integration and performance tests | `gnome-shell-test-tool --headless --extension …` as pcrec. This is a separate compositor process with its own D-Bus session and a virtual monitor. | none to the session. It does compete for CPU and GPU (see §3). |
+| Unit tests of `detector.js` | plain `gjs -m` as the development user | none |
+| Integration and performance tests | `gnome-shell-test-tool --headless --extension …` as the development user. This is a separate compositor process with its own D-Bus session and a virtual monitor. | none to the session. It does compete for CPU and GPU (see §3). |
 | Visual check | headless shell plus screenshots (`Shell.Screenshot`), or `--devkit` if the user installs `mutter-devkit` | none |
-| Dogfooding | frank installs it with `gnome-extensions install` **as frank, manually** | real risk. Only after the soak gate in doc 05. |
+| Dogfooding | the desktop user installs it with `gnome-extensions install` **manually** | real risk. Only after the soak gate in doc 05. |
 
-We never `cp` into `/home/frank`, never run `gsettings` against frank's bus,
-and never use `sudo`. Promoting a build to frank's desktop is always done by
-the user.
+Development never copies files into the desktop user's home, never runs
+`gsettings` against their D-Bus session, and never uses `sudo`. Promoting a
+build to the live desktop is always a manual step by that user.
 
 ## 2. Risk register
 
@@ -45,23 +44,23 @@ the user.
 | R8 | **GNOME API drift** in 51 and later: `position-invalidated`, `get_sprite` or `TextureNode` change | Med | Med: the extension stops working, but does not crash | Pin `shell-version` to versions we have tested. Feature-check in `enable()`: if the API is missing, log once and stay inert. GNOME then marks the extension as having an error instead of crashing. |
 | R9 | **Interaction with the built-in Magnifier and screen sharing.** Both also inhibit the cursor or draw a sprite. | Low | Low | The inhibit is ref-counted, so it composes. Do not activate while the Magnifier is active (check `Main.magnifier.isActive()`). Test both together. |
 | R10 | **Upscaled sprite looks blurry** | High | Low: cosmetic | LINEAR filtering is acceptable per spike S3. A 96 px Xcursor source is a possible later improvement. |
-| R11 | **Contention on the shared box.** A headless shell run competes with pcrecdev1's suites. | High, if we don't coordinate | Med: corrupts their timings and ours | doc 05 §1: ask pcrecdev1 for a window before every run, wrap runs in `scripts/watchdog`, run one at a time, and run detached with logs. |
+| R11 | **Contention on a shared machine.** A headless shell run competes with other heavy work. | Med | Med: skews timings | doc 05 §1: schedule heavy runs, wrap them in `scripts/watchdog`, run one at a time, and run detached with logs. |
 
-## 3. Recovery playbook (for when the extension is dogfooded on frank's desktop)
+## 3. Recovery playbook (for when the extension is dogfooded on a live desktop)
 
 Write these down before the first install:
 
 1. **The extension is misbehaving, but the shell is alive:**
-   `gnome-extensions disable mouse-tickler@dicostanzo.com` as frank, or toggle it off in
+   `gnome-extensions disable mouse-tickler@dicostanzo.com` as the desktop user, or toggle it off in
    the Extensions app.
 2. **The cursor is stuck hidden:** disable the extension. The ref-counted
    inhibit is released in `disable()`. As a last resort, log out and back in.
 3. **The shell crashes on login:** from a TTY (Ctrl+Alt+F3) or over ssh as
-   frank, run `gsettings set org.gnome.shell disable-user-extensions true`, or
+   the desktop user, run `gsettings set org.gnome.shell disable-user-extensions true`, or
    remove `~/.local/share/gnome-shell/extensions/mouse-tickler@dicostanzo.com`, then log in
    again.
 4. **Collect evidence:** `journalctl --user -b -o cat /usr/bin/gnome-shell`
-   for frank.
+   as the desktop user.
 
 ## 4. Residual risk
 

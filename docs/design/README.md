@@ -10,7 +10,7 @@ in proportion to how fast you shake it. It is a clean-room replacement for
 | [02-gnome-integration.md](02-gnome-integration.md) | Extension model, and the verified GNOME 50 / mutter-18 APIs we build on |
 | [03-architecture.md](03-architecture.md) | Modules, event-driven data flow, shake detector, rendering, resource budget, settings |
 | [04-risk-assessment.md](04-risk-assessment.md) | How experimenting stays away from the live desktop, the risk register, and recovery |
-| [05-dev-and-test-plan.md](05-dev-and-test-plan.md) | Shared-box etiquette, spikes, test layers, performance method, milestones |
+| [05-dev-and-test-plan.md](05-dev-and-test-plan.md) | Running heavy jobs, spikes, test layers, performance method, milestones |
 
 ## Summary
 
@@ -24,6 +24,6 @@ in proportion to how fast you shake it. It is a clean-room replacement for
   shake detector is O(1) and does not allocate. The cursor is drawn by blitting
   the **live** cursor sprite on the GPU, scaled around its hotspot.
 - **Safety.** Development and testing happen in a headless gnome-shell under
-  the `pcrec` user. That process is separate from frank's desktop session. The
+  a separate user account, apart from the live desktop session. The
   hidden-cursor failure is limited by a ref-counted inhibit, a
   release-on-every-path rule, and a 5 s safety cap.

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 #
 # watchdog — timeout-like supervisor with memory (peak-RSS) limiting and
-# per-execution logging, for wrapping pcrec dev-process commands (compiler
-# invocations, generated-matcher runs, subagent batteries) that can hang or
-# runaway-allocate.
+# per-execution logging, for wrapping development commands (here: headless
+# gnome-shell runs) that can hang or runaway-allocate.
 #
 # Usage:
 #   scripts/watchdog [-l LABEL] [-s SECS] [-m MEM] [-k SECS] [-i SECS]

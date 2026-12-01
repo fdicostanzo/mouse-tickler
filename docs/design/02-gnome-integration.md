@@ -1,6 +1,6 @@
 # 02 — Interfacing with GNOME Shell
 
-Target: **GNOME Shell 50** (this box has 50.1, mutter ABI 18, gjs 1.88).
+Target: **GNOME Shell 50** (developed on 50.1, mutter ABI 18, gjs 1.88).
 GNOME 50 removed X11 sessions entirely, so this is Wayland-only and
 gnome-shell *is* the compositor. That has consequences — see doc 04.
 
@@ -43,7 +43,7 @@ Rules from the EGO review guidelines that shape the design:
 
 ## 3. APIs we use (verified against the installed typelibs / shell source)
 
-Verified on this box by introspecting `Meta-18.typelib` and reading the
+Verified on the development machine by introspecting `Meta-18.typelib` and reading the
 gnome-shell 50.1 JS from `libshell-18.so`'s gresource, and against mutter
 `main` source.
 
@@ -81,7 +81,7 @@ gnome-shell 50.1 JS from `libshell-18.so`'s gresource, and against mutter
   upscaling the texture (see doc 03 §4 for mitigation).
 - `PointerWatcher._removeWatch` and other `_private` members: avoid.
 
-## 5. Tooling available on this box
+## 5. Tooling
 
 - `gnome-extensions pack|install|enable|disable|info` — packaging and toggling.
 - `glib-compile-schemas` — schema compile (pack does it too).
@@ -91,9 +91,9 @@ gnome-shell 50.1 JS from `libshell-18.so`'s gresource, and against mutter
   automation script (`ui/scripting.js` API, perf event collection) inside a
   headless shell with our extension installed. This is our test harness
   (doc 05).
-- `--devkit` exists but the `mutter-devkit` viewer binary is **not
-  installed**; installing it is the user's call.
-- ESLint: not installed.
+- `--devkit` needs the `mutter-devkit` viewer, which we don't use.
+- `make shexli`: Shexli, the linter EGO review runs, installed into a
+  project-local `.venv` from hash-pinned wheels (`tools/shexli-requirements.txt`).
 
 ## 6. Spike results (M1, 2026-10-07, headless gnome-shell 50.1)
 

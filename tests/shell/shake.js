@@ -166,11 +166,18 @@ export async function run() {
         await Main.extensionManager._callExtensionDisable(UUID);
     }
     rss.push(rssAfterGc());
-    check('R1: cursor visible after 300 cycles', tracker.get_pointer_visible());
+    check(`R1: cursor visible after ${cycles} cycles`, tracker.get_pointer_visible());
     check('no overlay actors left after cycles', uiCount() === 0, `count=${uiCount()}`);
     print(`info: RSS after GC every 100 cycles${control ? ' (CONTROL)' : ''}: ${rss.join(' / ')} kB`);
-    const tail = rss[rss.length - 1] - rss[rss.length - 3];
-    check('RSS flat over the last 200 cycles (< 1 MB)', tail < 1024, `${tail} kB`);
+    // A leak grows every interval; the shell's allocator sometimes steps up
+    // ~1-2 MB once (seen on main too). So test the median of the last three
+    // 100-cycle increments: one step is ignored, a steady leak of 5 kB per
+    // cycle or more still fails.
+    const n = rss.length;
+    const steps = [rss[n - 3] - rss[n - 4], rss[n - 2] - rss[n - 3], rss[n - 1] - rss[n - 2]];
+    const median = steps.slice().sort((a, b) => a - b)[1];
+    check('RSS flat over the last 300 cycles (median < 512 kB per 100)', median < 512,
+        `steps=${steps.join(',')} kB`);
     await Main.extensionManager._callExtensionEnable(UUID);
 
     print(`RESULT ${failures === 0 ? 'OK' : `${failures} FAILED`}`);

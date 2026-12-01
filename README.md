@@ -43,6 +43,8 @@ gnome-extensions prefs mouse-tickler@dicostanzo.com   # optional settings
 - `make test-unit`: unit tests for the shake detector. Plain gjs, takes seconds.
 - `make test-shell`: integration tests in an isolated **headless** gnome-shell,
   driven by a virtual mouse. They never touch your desktop session.
+- `make shexli`: lint the packed zip with Shexli, the checker EGO review uses.
+  The first run creates a local `.venv` from hash-pinned wheels.
 - Design, risk assessment and test plan: [docs/design/](docs/design/README.md).
 
 License: GPL-3.0.

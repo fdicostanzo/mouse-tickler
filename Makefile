@@ -15,7 +15,7 @@ $(ZIP): $(SRC)
 test-unit:
 	gjs -m tests/detector_test.js
 
-# Heavy: headless gnome-shell. Ask pcrecdev1 for a window first (CLAUDE.md).
+# Heavy: headless gnome-shell (docs/design/05-dev-and-test-plan.md §1).
 # Verdict is the script's own RESULT line: the shell's exit code also
 # reflects unrelated perf-helper teardown races.
 test-shell: $(ZIP)
