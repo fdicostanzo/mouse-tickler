@@ -3,6 +3,8 @@
 A GNOME Shell extension for finding the pointer: shake the mouse and the cursor grows.
 The faster you shake, the bigger it gets. When you stop, it shrinks back.
 
+![Shaking the mouse makes the cursor grow, then it shrinks back](docs/img/demo.gif)
+
 It is a lightweight rewrite of [Jiggle](https://github.com/mattpass/jiggle) for
 GNOME Shell 50:
 
@@ -45,6 +47,8 @@ gnome-extensions prefs mouse-tickler@dicostanzo.com   # optional settings
   driven by a virtual mouse. They never touch your desktop session.
 - `make shexli`: lint the packed zip with Shexli, the checker EGO review uses.
   The first run creates a local `.venv` from hash-pinned wheels.
+- `make demo`: re-record `docs/img/demo.gif` (and the still `demo.png`) from a
+  scripted shake in a headless gnome-shell. Needs ffmpeg and ImageMagick 7.
 - Design, risk assessment and test plan: [docs/design/](docs/design/README.md).
 
 License: GPL-3.0.

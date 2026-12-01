@@ -2,7 +2,7 @@ UUID := mouse-tickler@dicostanzo.com
 ZIP  := build/$(UUID).shell-extension.zip
 SRC  := $(wildcard src/*.js src/metadata.json src/schemas/*.xml)
 
-.PHONY: pack test-unit test-shell shexli clean
+.PHONY: pack test-unit test-shell shexli demo clean
 
 pack: $(ZIP)
 
@@ -36,6 +36,17 @@ $(SHEXLI): tools/shexli-requirements.txt
 
 shexli: $(SHEXLI) $(ZIP)
 	$(SHEXLI) $(ZIP)
+
+# Heavy: README GIF and EGO still. Records a scripted shake in a headless
+# gnome-shell (tests/shell/demo.js), then crops and encodes it
+# (tests/demo-gif.sh; needs ffmpeg and ImageMagick 7).
+demo: $(ZIP)
+	@rm -rf build/demo && mkdir -p build/demo
+	-MT_DEMO_DIR=$(CURDIR)/build/demo \
+		tests/spikes/run-spike.sh tests/shell/demo.js build/demo/shell.log $(ZIP)
+	@grep -E '^(DEMO|RESULT|SETUP)' build/demo/shell.log || true
+	@grep -q '^RESULT OK' build/demo/shell.log
+	tests/demo-gif.sh build/demo docs/img/demo.gif docs/img/demo.png
 
 clean:
 	rm -rf build
