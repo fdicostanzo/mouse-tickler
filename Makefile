@@ -19,6 +19,7 @@ test-unit:
 # Verdict is the script's own RESULT line: the shell's exit code also
 # reflects unrelated perf-helper teardown races.
 test-shell: $(ZIP)
+	@rm -f build/test-shell.log
 	-tests/spikes/run-spike.sh tests/shell/shake.js build/test-shell.log $(ZIP)
 	@grep -E '^(FAIL|RESULT)' build/test-shell.log
 	@grep -q '^RESULT OK' build/test-shell.log
